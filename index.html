@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>أولا جيفتس - مولّد تصميم الطلب (تجربة)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@400;700&family=Aref+Ruqaa:wght@400;700&family=Lalezar&family=Amiri:wght@400;700&family=Marhey:wght@400;700&family=Katibeh&family=El+Messiri:wght@400;700&family=Cairo:wght@400;800&family=Rakkas&family=Lemonada:wght@400;700&family=Tajawal:wght@400;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0f1220;--card:#181c30;--line:#2a3050;--gold:#d9b25f;--txt:#eef0fa;--mut:#9aa3c7}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:Cairo,Tajawal,system-ui,sans-serif;line-height:1.6}
+header{padding:14px 18px;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+header h1{font-size:18px;margin:0;color:var(--gold)}
+header span{color:var(--mut);font-size:13px}
+main{display:grid;grid-template-columns:minmax(300px,400px) 1fr;gap:14px;padding:14px;max-width:1300px;margin:auto}
+@media(max-width:860px){main{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
+.card h2{font-size:15px;margin:0 0 8px;color:var(--gold)}
+label{display:block;font-size:13px;color:var(--mut);margin:8px 0 3px}
+input[type=text],textarea,select{width:100%;background:#0d1020;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit}
+textarea{min-height:64px;resize:vertical}
+input[type=range]{width:100%}
+input[type=color]{width:46px;height:30px;border:0;background:none;padding:0}
+button,.btn{background:#262c4d;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font:inherit;cursor:pointer}
+button.main{background:var(--gold);color:#201a08;border-color:var(--gold);font-weight:800;width:100%;font-size:16px;padding:12px}
+button.sel{outline:2px solid var(--gold)}
+button:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.row>*{flex:1}
+.hint{font-size:12px;color:var(--mut)}
+.stage{position:relative;background:repeating-conic-gradient(#222 0 25%,#2c2c2c 0 50%) 0 0/20px 20px;border-radius:8px;overflow:hidden;touch-action:none}
+.stage canvas{display:block;width:100%;height:auto}
+.stage .ov{position:absolute;inset:0}
+#status{font-size:13px;color:var(--gold);min-height:20px}
+.warn{color:#ffb4a8}
+.ed{max-width:520px}
+details summary{cursor:pointer;color:var(--gold);font-size:14px}
+</style>
+</head>
+<body>
+<header><h1>أولا جيفتس: مولّد تصميم الطلب (نسخة تجربة)</h1><span>كل الشغل بيحصل جوه المتصفح. مفيش ذكاء اصطناعي بيلمس الوش، ومفيش حاجة بتترفع.</span></header>
+<main>
+<section>
+  <div class="card"><h2>١) القالب (التصميم القديم أو الفاضي)</h2>
+    <input type="file" id="tplFile" accept="image/*">
+    <div class="hint" id="tplInfo">ارفع صورة التصميم بمقاسها الأصلي.</div>
+    <label>مقاس القالب بالسم (عرض) لحساب الدقة - اختياري</label>
+    <input type="text" id="tplCm" inputmode="decimal" placeholder="مثال: 12">
+    <label>حدد المناطق على القالب (اسحب بالإصبع/الماوس):</label>
+    <div class="row">
+      <button data-mode="photo" class="sel">منطقة الصورة</button>
+      <button data-mode="caption">منطقة الكلام</button>
+      <button data-mode="name">منطقة الاسم</button>
+      <button data-mode="move">تحريك الصورة</button>
+    </div>
+    <div class="hint">المنطقة هي اللي هتتمسح منها القديم وتتحط فيها الجديد. غطّي الصورة القديمة كلها بمنطقة الصورة.</div>
+    <label>طريقة مسح القديم</label>
+    <select id="eraseMode">
+      <option value="smart">ملء ذكي من حواف المنطقة (للخلفيات السادة/المتدرجة)</option>
+      <option value="color">لون ثابت</option>
+      <option value="none">من غير مسح (القالب فاضي أصلاً)</option>
+    </select>
+    <div class="row"><div><label>لون المسح</label><input type="color" id="eraseColor" value="#10204a"></div>
+    <div><label>توسيع المسح px</label><input type="range" id="eraseGrow" min="0" max="80" value="6"></div></div>
+  </div>
+
+  <div class="card"><h2>٢) صورة العميل</h2>
+    <input type="file" id="phFile" accept="image/*">
+    <label>طريقة الصورة</label>
+    <select id="phMode"><option value="cut">قص الخلفية (الشخص بس)</option><option value="full">الصورة كاملة تملأ المنطقة (من غير قص)</option></select>
+    <div class="row"><button id="btnCut">قص الخلفية</button><select id="cutModel"><option value="small">سريع</option><option value="medium">دقة أعلى</option></select></div>
+    <div id="cutBox" class="hint">أول مرة بيحمّل نموذج القص (حوالي 45 ميجا) وبعد كده بيتخزن.</div>
+    <details><summary>تحسين الحواف</summary>
+      <label>شد الحواف (يشيل الهالة)</label><input type="range" id="edgeTight" min="0" max="100" value="25">
+      <label>نعومة الحواف px</label><input type="range" id="edgeFeather" min="0" max="8" step="0.5" value="1">
+      <label>تدرّج التفاصيل (الشعر)</label><input type="range" id="edgeSoft" min="20" max="160" value="90">
+      <div class="hint">تغيير هذه الأشرطة بيعيد حساب القص ويمسح تعديل الفرشاة.</div>
+    </details>
+    <div class="row" style="margin-top:8px"><button id="btnEditCut">فرشاة تعديل القص</button></div>
+    <label>حجم الصورة</label><input type="range" id="phZoom" min="30" max="250" value="100">
+    <label>الارتكاز</label><select id="phAnchor"><option value="bottom">من تحت</option><option value="center">من النص</option></select>
+    <div class="row"><label style="flex:1"><input type="checkbox" id="phClip"> قص ما يخرج عن المنطقة</label></div>
+    <div class="row"><label style="flex:1"><input type="checkbox" id="phShadow"> ظل خفيف</label></div>
+  </div>
+
+  <div class="card"><h2>٣) الكلام والاسم</h2>
+    <label>الكلام (بيتكتب زي ما انت كاتبه بالظبط، راجع الإملاء)</label>
+    <textarea id="caption" placeholder="اكتب الكلام هنا">إلى من جعلت الدنيا أجمل بوجودها</textarea>
+    <div class="row"><div><label>الخط</label><select id="capFont"></select></div><div><label>الإطار</label>
+      <select id="frameStyle"><option value="cartouche">كرتوش مزخرف</option><option value="double">إطار مزدوج بزوايا</option><option value="ornate">إطار بزخارف الأركان</option><option value="none">من غير إطار</option></select></div></div>
+    <div class="row"><div><label>لون الكلام</label><input type="color" id="capColor" value="#f6e7b4"></div>
+      <div><label>لون الإطار</label><input type="color" id="frameColor" value="#d9b25f"></div>
+      <div><label>لون الخلفية</label><input type="color" id="panelColor" value="#0b1535"></div></div>
+    <label>شفافية خلفية الإطار</label><input type="range" id="panelAlpha" min="0" max="100" value="55">
+    <label>حجم الكلام</label><input type="range" id="capScale" min="50" max="200" value="100">
+    <label>الاسم</label><input type="text" id="nameTxt" value="سلمى أحمد">
+    <div class="row"><div><label>خط الاسم</label><select id="nameFont"></select></div><div><label>لون الاسم</label><input type="color" id="nameColor" value="#ffffff"></div></div>
+    <label>حجم الاسم</label><input type="range" id="nameScale" min="50" max="160" value="100">
+  </div>
+  <div class="card">
+    <button class="main" id="btnGen">توليد التصميم</button>
+    <div id="status"></div>
+    <div class="row" style="margin-top:8px"><button id="btnDl" disabled>تحميل PNG جاهز للطباعة</button><button id="btnOrig">عرض الأصل / النتيجة</button></div>
+    <div class="hint" id="outInfo"></div>
+  </div>
+</section>
+<section>
+  <div class="card"><div class="stage" id="stage"><canvas id="cv"></canvas><canvas id="ov" class="ov"></canvas></div>
+  <div class="hint" id="stageHint">ارفع القالب وهتظهر هنا.</div></div>
+  <div class="card" id="edCard" style="display:none"><h2>فرشاة تعديل القص</h2>
+    <div class="row"><button id="brErase" class="sel">امسح</button><button id="brRestore">رجّع</button><button id="edDone">تم</button></div>
+    <label>حجم الفرشاة</label><input type="range" id="brSize" min="4" max="120" value="30">
+    <div class="stage ed" style="max-width:100%"><canvas id="edcv"></canvas></div>
+    <div class="hint">امسح اللي زيادة (خلفية) أو رجّع جزء اتقص بالغلط.</div>
+  </div>
+</section>
+</main>
+<script type="module">
+const $=id=>document.getElementById(id);
+const FONTS=[["Reem Kufi","ريم كوفي (هندسي)"],["Aref Ruqaa","عارف رقعة (خط رقعة)"],["Lalezar","لاليزار (عريض زخرفي)"],["Amiri","أميري (نسخ كلاسيك)"],["Marhey","مرحي (مرح)"],["Katibeh","كاتبه (خط يد)"],["El Messiri","المسيري"],["Rakkas","رقاص (عريض)"],["Lemonada","ليمونادا"],["Cairo","القاهرة"],["Tajawal","تجوال"]];
+for(const s of [$("capFont"),$("nameFont")]){FONTS.forEach(([f,l])=>{const o=document.createElement("option");o.value=f;o.textContent=l;s.appendChild(o)});}
+$("capFont").value="Aref Ruqaa";$("nameFont").value="Reem Kufi";
+
+const S={tpl:null,tplName:"",rects:{photo:null,caption:null,name:null},mode:"photo",photo:null,generated:false,showOrig:false,dx:0,dy:0};
+const cv=$("cv"),ctx=cv.getContext("2d"),ov=$("ov"),octx=ov.getContext("2d");
+const status=m=>{$("status").textContent=m};
+
+/* ---------- template ---------- */
+$("tplFile").onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  const img=await loadImg(URL.createObjectURL(f));
+  S.tpl=img;S.tplName=f.name;S.generated=false;S.showOrig=false;
+  cv.width=ov.width=img.naturalWidth;cv.height=ov.height=img.naturalHeight;
+  const tc=document.createElement("canvas");tc.width=img.naturalWidth;tc.height=img.naturalHeight;tc.getContext("2d").drawImage(img,0,0);S.tplCanvas=tc;
+  S.rects={photo:null,caption:null,name:null};
+  try{const k=JSON.parse(localStorage.getItem("aula-tpl:"+f.name+img.naturalWidth+"x"+img.naturalHeight)||"null");if(k)S.rects=k.rects;}catch{}
+  S.dx=S.dy=0;
+  $("tplInfo").textContent=`${img.naturalWidth}×${img.naturalHeight} px`;
+  $("stageHint").textContent="اسحب على القالب لتحديد المنطقة المختارة (الزرار المظلّل).";
+  draw();
+};
+function saveLayout(){if(!S.tpl)return;localStorage.setItem("aula-tpl:"+S.tplName+S.tpl.naturalWidth+"x"+S.tpl.naturalHeight,JSON.stringify({rects:S.rects}));}
+function loadImg(u){return new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=j;i.src=u;});}
+
+/* ---------- mode + rect drawing ---------- */
+document.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{S.mode=b.dataset.mode;document.querySelectorAll("[data-mode]").forEach(x=>x.classList.toggle("sel",x===b));drawOverlay();});
+let drag=null;
+function pos(e){const r=ov.getBoundingClientRect();return{x:(e.clientX-r.left)*ov.width/r.width,y:(e.clientY-r.top)*ov.height/r.height};}
+ov.addEventListener("pointerdown",e=>{if(!S.tpl)return;ov.setPointerCapture(e.pointerId);const p=pos(e);drag={p0:p,p1:p,last:p};});
+ov.addEventListener("pointermove",e=>{if(!drag)return;const p=pos(e);if(S.mode==="move"){S.dx+=p.x-drag.last.x;S.dy+=p.y-drag.last.y;drag.last=p;draw();return;}drag.p1=p;S.rects[S.mode]=normRect(drag.p0,p);drawOverlay();});
+ov.addEventListener("pointerup",()=>{if(drag&&S.mode!=="move"){saveLayout();if(S.generated)draw();}drag=null;});
+function normRect(a,b){return{x:Math.round(Math.min(a.x,b.x)),y:Math.round(Math.min(a.y,b.y)),w:Math.round(Math.abs(a.x-b.x)),h:Math.round(Math.abs(a.y-b.y))};}
+function drawOverlay(){octx.clearRect(0,0,ov.width,ov.height);if(!S.tpl)return;const k=ov.width/Math.max(1,cv.getBoundingClientRect().width);const cols={photo:"#33d17a",caption:"#ffc83d",name:"#4aa8ff"},lab={photo:"الصورة",caption:"الكلام",name:"الاسم"};
+  for(const [n,r] of Object.entries(S.rects)){if(!r)continue;octx.lineWidth=2*k;octx.strokeStyle=cols[n];octx.setLineDash([8*k,5*k]);octx.strokeRect(r.x,r.y,r.w,r.h);octx.setLineDash([]);octx.fillStyle=cols[n];octx.font=`${14*k}px Cairo`;octx.fillText(lab[n],r.x+4*k,r.y+16*k);}}
+window.addEventListener("resize",drawOverlay);
+
+/* ---------- erase (inpaint) ---------- */
+function fillSmart(c,r){
+  const W=c.width,H=c.height;const x0=Math.max(0,r.x),y0=Math.max(0,r.y),x1=Math.min(W,r.x+r.w),y1=Math.min(H,r.y+r.h);
+  const w=x1-x0,h=y1-y0;if(w<2||h<2)return;
+  const g=c.getContext("2d");const strip=3,pad=1;
+  const sample=(sx,sy,sw,sh)=>{sx=Math.max(0,Math.min(W-1,sx));sy=Math.max(0,Math.min(H-1,sy));sw=Math.max(1,Math.min(W-sx,sw));sh=Math.max(1,Math.min(H-sy,sh));const d=g.getImageData(sx,sy,sw,sh).data;let R=0,G=0,B=0,n=0;for(let i=0;i<d.length;i+=4){R+=d[i];G+=d[i+1];B+=d[i+2];n++;}return[R/n,G/n,B/n];};
+  const smooth=(arr,win)=>arr.map((_,i)=>{let a=[0,0,0],n=0;for(let j=Math.max(0,i-win);j<=Math.min(arr.length-1,i+win);j++){a[0]+=arr[j][0];a[1]+=arr[j][1];a[2]+=arr[j][2];n++;}return[a[0]/n,a[1]/n,a[2]/n];});
+  const top=[],bot=[],left=[],right=[];
+  const ty=y0-strip-pad,by=y1+pad,lx=x0-strip-pad,rx=x1+pad;
+  const hasT=ty>=0,hasB=by+strip<=H,hasL=lx>=0,hasR=rx+strip<=W;
+  for(let x=0;x<w;x++){top.push(sample(x0+x-1,hasT?ty:y0,3,strip));bot.push(sample(x0+x-1,hasB?by:y1-strip,3,strip));}
+  for(let y=0;y<h;y++){left.push(sample(hasL?lx:x0,y0+y-1,strip,3));right.push(sample(hasR?rx:x1-strip,y0+y-1,strip,3));}
+  const T=smooth(top,12),B=smooth(bot,12),L=smooth(left,12),R=smooth(right,12);
+  const TL=T[0],TR=T[w-1],BL=B[0],BR=B[w-1];
+  const out=g.createImageData(w,h),o=out.data;
+  for(let y=0;y<h;y++){const v=h>1?y/(h-1):0;for(let x=0;x<w;x++){const u=w>1?x/(w-1):0;const i=(y*w+x)*4;
+    for(let k=0;k<3;k++){const val=(1-v)*T[x][k]+v*B[x][k]+(1-u)*L[y][k]+u*R[y][k]-((1-u)*(1-v)*TL[k]+u*(1-v)*TR[k]+(1-u)*v*BL[k]+u*v*BR[k]);o[i+k]=val<0?0:val>255?255:val;}
+    o[i+3]=255;}}
+  g.putImageData(out,x0,y0);
+}
+function growRect(r,n){return{x:r.x-n,y:r.y-n,w:r.w+2*n,h:r.h+2*n};}
+
+/* ---------- background removal ---------- */
+let bgrLib=null;
+async function getLib(){if(bgrLib)return bgrLib;const urls=["https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.4.5/+esm","https://esm.sh/@imgly/background-removal@1.4.5"];let err;for(const u of urls){try{bgrLib=await import(u);return bgrLib;}catch(e){err=e}}throw err;}
+$("phFile").onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  const img=await loadImg(URL.createObjectURL(f));
+  const sc=Math.min(1,2200/Math.max(img.naturalWidth,img.naturalHeight));
+  const c=document.createElement("canvas");c.width=Math.round(img.naturalWidth*sc);c.height=Math.round(img.naturalHeight*sc);c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+  S.photo={orig:c,raw:null,mask:null,cut:null,bbox:null,blob:f};
+  $("cutBox").textContent=`صورة ${c.width}×${c.height}. اضغط "قص الخلفية".`;
+  if(S.generated)draw();
+};
+$("btnCut").onclick=()=>runCut();
+async function runCut(){
+  if(!S.photo){status("ارفع صورة العميل الأول.");return false;}
+  try{
+    status("بيحمّل نموذج القص... (أول مرة بياخد دقيقة)");$("btnCut").disabled=true;
+    const lib=await getLib();
+    const blob=await new Promise(r=>S.photo.orig.toBlob(r,"image/png"));
+    const model=$("cutModel").value;
+    const res=await lib.removeBackground(blob,{model,output:{format:"image/png"},progress:(k,c,t)=>{$("cutBox").textContent=`${k.includes("fetch")?"تحميل":"معالجة"}: ${t?Math.round(c/t*100):0}%`;}});
+    const im=await loadImg(URL.createObjectURL(res));
+    const c=S.photo.orig;const t=document.createElement("canvas");t.width=c.width;t.height=c.height;const g=t.getContext("2d");g.drawImage(im,0,0,c.width,c.height);
+    const d=g.getImageData(0,0,c.width,c.height).data;const a=new Uint8ClampedArray(c.width*c.height);for(let i=0;i<a.length;i++)a[i]=d[i*4+3];
+    S.photo.raw=a;refine();
+    $("cutBox").textContent="تم القص. لو فيه حواف مش نضيفة جرّب شد الحواف أو الفرشاة.";
+    status("");return true;
+  }catch(err){console.error(err);status("فشل تحميل نموذج القص: "+(err&&err.message||err));$("cutBox").innerHTML='<span class="warn">النموذج ما اتحملش. جرّب تاني أو شوف الإنترنت.</span>';return false;}
+  finally{$("btnCut").disabled=false;}
+}
+function refine(){
+  const P=S.photo;if(!P||!P.raw)return;const w=P.orig.width,h=P.orig.height;
+  const tight=+$("edgeTight").value,soft=+$("edgeSoft").value,feather=+$("edgeFeather").value;
+  const lo=8+tight*1.6,hi=Math.min(255,lo+soft);
+  const m=document.createElement("canvas");m.width=w;m.height=h;const g=m.getContext("2d");const id=g.createImageData(w,h);
+  for(let i=0;i<P.raw.length;i++){let v=(P.raw[i]-lo)/(hi-lo);v=v<0?0:v>1?1:v;id.data[i*4]=255;id.data[i*4+1]=255;id.data[i*4+2]=255;id.data[i*4+3]=v*255;}
+  g.putImageData(id,0,0);
+  let mm=m;
+  if(feather>0){mm=document.createElement("canvas");mm.width=w;mm.height=h;const g2=mm.getContext("2d");g2.filter=`blur(${feather}px)`;g2.drawImage(m,0,0);g2.filter="none";}
+  P.mask=mm;buildCut();
+}
+function buildCut(){
+  const P=S.photo;const w=P.orig.width,h=P.orig.height;
+  const c=document.createElement("canvas");c.width=w;c.height=h;const g=c.getContext("2d");g.drawImage(P.orig,0,0);g.globalCompositeOperation="destination-in";g.drawImage(P.mask,0,0);
+  P.cut=c;
+  const d=g.getImageData(0,0,w,h).data;let x0=w,y0=h,x1=0,y1=0;for(let y=0;y<h;y+=2)for(let x=0;x<w;x+=2){if(d[(y*w+x)*4+3]>40){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}}
+  P.bbox=x1>x0?{x:x0,y:y0,w:x1-x0,h:y1-y0}:{x:0,y:0,w,h};
+  if(S.generated)draw();
+}
+["edgeTight","edgeSoft","edgeFeather"].forEach(id=>$(id).oninput=()=>{refine();});
+
+/* ---------- brush editor ---------- */
+let brMode="erase",painting=false;const edcv=$("edcv"),edg=edcv.getContext("2d");
+$("btnEditCut").onclick=()=>{if(!S.photo||!S.photo.mask){status("اقص الخلفية الأول.");return;}$("edCard").style.display="";edcv.width=S.photo.orig.width;edcv.height=S.photo.orig.height;redrawEd();$("edCard").scrollIntoView({behavior:"smooth"});};
+$("edDone").onclick=()=>{$("edCard").style.display="none";};
+$("brErase").onclick=()=>{brMode="erase";$("brErase").classList.add("sel");$("brRestore").classList.remove("sel");};
+$("brRestore").onclick=()=>{brMode="restore";$("brRestore").classList.add("sel");$("brErase").classList.remove("sel");};
+function redrawEd(){edg.clearRect(0,0,edcv.width,edcv.height);edg.fillStyle="#7a2a6a";edg.fillRect(0,0,edcv.width,edcv.height);edg.drawImage(S.photo.cut,0,0);}
+function epos(e){const r=edcv.getBoundingClientRect();return{x:(e.clientX-r.left)*edcv.width/r.width,y:(e.clientY-r.top)*edcv.height/r.height};}
+function paint(p){const g=S.photo.mask.getContext("2d");const r=(+$("brSize").value)*edcv.width/Math.max(400,edcv.getBoundingClientRect().width)/2*1.0;g.save();if(brMode==="erase"){g.globalCompositeOperation="destination-out";g.fillStyle="#000";}else{g.globalCompositeOperation="source-over";g.fillStyle="#fff";
+  // restore only inside original photo
+}g.beginPath();g.arc(p.x,p.y,r,0,7);g.fill();g.restore();}
+edcv.addEventListener("pointerdown",e=>{painting=true;edcv.setPointerCapture(e.pointerId);paint(epos(e));buildCut();redrawEd();});
+edcv.addEventListener("pointermove",e=>{if(!painting)return;paint(epos(e));buildCut();redrawEd();});
+edcv.addEventListener("pointerup",()=>painting=false);
+
+/* ---------- drawing the design ---------- */
+async function ensureFonts(){const fs=[$("capFont").value,$("nameFont").value];await Promise.all(fs.flatMap(f=>[document.fonts.load(`700 40px "${f}"`,"أبجد"),document.fonts.load(`400 40px "${f}"`,"أبجد")]));}
+function wrap(g,text,maxW){const lines=[];for(const para of text.split(/\n/)){const words=para.trim().split(/\s+/).filter(Boolean);let line="";for(const w of words){const t=line?line+" "+w:w;if(g.measureText(t).width<=maxW||!line)line=t;else{lines.push(line);line=w;}}if(line)lines.push(line);}return lines;}
+function fitText(g,text,font,w,h,weight,scale){let lo=10,hi=Math.min(h,w)*1.2,best=lo,bl=[text];
+  for(let i=0;i<22;i++){const m=(lo+hi)/2;g.font=`${weight} ${m}px "${font}"`;const ls=wrap(g,text,w);const lh=m*1.55;const ok=ls.length*lh<=h&&ls.every(l=>g.measureText(l).width<=w*1.001);if(ok){best=m;bl=ls;lo=m;}else hi=m;}
+  best=best*scale;g.font=`${weight} ${best}px "${font}"`;bl=wrap(g,text,w);return{size:best,lines:bl};}
+function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();}
+function cartouchePath(g,x,y,w,h,c){g.beginPath();g.moveTo(x+c,y);g.lineTo(x+w-c,y);g.quadraticCurveTo(x+w-c*0.2,y+c*0.2,x+w,y+c);g.lineTo(x+w,y+h-c);g.quadraticCurveTo(x+w-c*0.2,y+h-c*0.2,x+w-c,y+h);g.lineTo(x+c,y+h);g.quadraticCurveTo(x+c*0.2,y+h-c*0.2,x,y+h-c);g.lineTo(x,y+c);g.quadraticCurveTo(x+c*0.2,y+c*0.2,x+c,y);g.closePath();}
+function diamond(g,cx,cy,s){g.beginPath();g.moveTo(cx,cy-s);g.lineTo(cx+s,cy);g.lineTo(cx,cy+s);g.lineTo(cx-s,cy);g.closePath();g.fill();}
+function drawFrame(g,r,style,color,panel,alpha){
+  const u=Math.min(r.w,r.h);const lw=Math.max(2,u*0.014);
+  g.save();g.lineJoin="round";
+  const fill=()=>{if(alpha>0){g.globalAlpha=alpha;g.fillStyle=panel;g.fill();g.globalAlpha=1;}};
+  if(style==="cartouche"){const c=u*0.2;cartouchePath(g,r.x,r.y,r.w,r.h,c);fill();g.strokeStyle=color;g.lineWidth=lw*1.6;g.stroke();
+    const i=lw*3.4;cartouchePath(g,r.x+i,r.y+i,r.w-2*i,r.h-2*i,c*0.7);g.lineWidth=lw*0.7;g.stroke();
+    g.fillStyle=color;diamond(g,r.x+r.w/2,r.y,lw*3.2);diamond(g,r.x+r.w/2,r.y+r.h,lw*3.2);diamond(g,r.x,r.y+r.h/2,lw*3.2);diamond(g,r.x+r.w,r.y+r.h/2,lw*3.2);
+    for(const [cx,cy] of [[r.x+c*0.55,r.y+c*0.55],[r.x+r.w-c*0.55,r.y+c*0.55],[r.x+c*0.55,r.y+r.h-c*0.55],[r.x+r.w-c*0.55,r.y+r.h-c*0.55]]){g.beginPath();g.arc(cx,cy,lw*1.4,0,7);g.fill();}
+  }else if(style==="double"){rr(g,r.x,r.y,r.w,r.h,u*0.04);fill();g.strokeStyle=color;g.lineWidth=lw*1.5;g.stroke();const i=lw*3.6;rr(g,r.x+i,r.y+i,r.w-2*i,r.h-2*i,u*0.02);g.lineWidth=lw*0.7;g.stroke();
+    g.fillStyle=color;const s=lw*3;for(const [cx,cy] of [[r.x,r.y],[r.x+r.w,r.y],[r.x,r.y+r.h],[r.x+r.w,r.y+r.h]])diamond(g,cx,cy,s*1.3);diamond(g,r.x+r.w/2,r.y,s);diamond(g,r.x+r.w/2,r.y+r.h,s);
+  }else if(style==="ornate"){rr(g,r.x,r.y,r.w,r.h,u*0.12);fill();g.strokeStyle=color;g.lineWidth=lw*1.2;g.stroke();const i=lw*3;rr(g,r.x+i,r.y+i,r.w-2*i,r.h-2*i,u*0.09);g.lineWidth=lw*0.6;g.stroke();
+    const q=u*0.16;g.lineWidth=lw*0.9;for(const [cx,cy,sx,sy] of [[r.x,r.y,1,1],[r.x+r.w,r.y,-1,1],[r.x,r.y+r.h,1,-1],[r.x+r.w,r.y+r.h,-1,-1]]){g.beginPath();g.arc(cx+sx*q*0.5,cy+sy*q*0.5,q*0.5,0,Math.PI*2);g.stroke();g.beginPath();g.arc(cx+sx*q*0.5,cy+sy*q*0.5,q*0.22,0,Math.PI*2);g.fillStyle=color;g.fill();}
+    g.fillStyle=color;diamond(g,r.x+r.w/2,r.y,lw*3);diamond(g,r.x+r.w/2,r.y+r.h,lw*3);
+  }
+  g.restore();
+}
+function draw(){
+  if(!S.tpl)return;
+  ctx.clearRect(0,0,cv.width,cv.height);ctx.drawImage(S.tplCanvas,0,0);
+  if(S.showOrig||!S.generated){drawOverlay();return;}
+  renderDesign(ctx,cv);drawOverlay();
+}
+function renderDesign(g,canvas){
+  const grow=+$("eraseGrow").value,em=$("eraseMode").value;
+  // erase old content
+  const work=S.tplCanvas; // fill uses original pixels from template canvas for sampling
+  if(em!=="none"){
+    const tmp=document.createElement("canvas");tmp.width=canvas.width;tmp.height=canvas.height;const tg=tmp.getContext("2d");tg.drawImage(S.tplCanvas,0,0);
+    for(const n of ["photo","caption","name"]){const r=S.rects[n];if(!r)continue;const rg=growRect(r,n==="photo"?grow:Math.round(grow/2));
+      if(em==="color"){tg.fillStyle=$("eraseColor").value;tg.fillRect(rg.x,rg.y,rg.w,rg.h);}else fillSmart(tmp,rg);}
+    g.drawImage(tmp,0,0);
+  }
+  // caption
+  const cr=S.rects.caption;const text=$("caption").value;
+  if(cr&&text.trim()){
+    drawFrame(g,cr,$("frameStyle").value,$("frameColor").value,$("panelColor").value,$("panelAlpha").value/100);
+    const pad=$("frameStyle").value==="none"?0.04:0.15;const inner={x:cr.x+cr.w*pad,y:cr.y+cr.h*(pad+0.02),w:cr.w*(1-2*pad),h:cr.h*(1-2*pad-0.04)};
+    g.save();g.direction="rtl";g.textAlign="center";g.textBaseline="middle";g.fillStyle=$("capColor").value;
+    const f=fitText(g,text,$("capFont").value,inner.w,inner.h,700,$("capScale").value/100);
+    const lh=f.size*1.5;const total=lh*f.lines.length;let y=inner.y+inner.h/2-total/2+lh/2;
+    for(const l of f.lines){g.shadowColor="rgba(0,0,0,.45)";g.shadowBlur=f.size*0.06;g.fillText(l,inner.x+inner.w/2,y);y+=lh;}
+    g.restore();
+  }
+  // name
+  const nr=S.rects.name;const nm=$("nameTxt").value;
+  if(nr&&nm.trim()){g.save();g.direction="rtl";g.textAlign="center";g.textBaseline="middle";g.fillStyle=$("nameColor").value;
+    let size=nr.h*0.9;g.font=`700 ${size}px "${$("nameFont").value}"`;while(g.measureText(nm).width>nr.w&&size>8){size-=2;g.font=`700 ${size}px "${$("nameFont").value}"`;}
+    size*=$("nameScale").value/100;g.font=`700 ${size}px "${$("nameFont").value}"`;
+    g.shadowColor="rgba(0,0,0,.4)";g.shadowBlur=size*0.05;g.fillText(nm,nr.x+nr.w/2,nr.y+nr.h/2);g.restore();}
+  // photo
+  const pr=S.rects.photo;const P=S.photo;
+  if(pr&&P){
+    g.save();
+    if($("phClip").checked){g.beginPath();g.rect(pr.x,pr.y,pr.w,pr.h);g.clip();}
+    const zoom=$("phZoom").value/100;
+    if($("phMode").value==="full"||!P.cut){
+      const s=Math.max(pr.w/P.orig.width,pr.h/P.orig.height)*zoom;const w=P.orig.width*s,h=P.orig.height*s;
+      g.beginPath();g.rect(pr.x,pr.y,pr.w,pr.h);g.clip();g.drawImage(P.orig,pr.x+(pr.w-w)/2+S.dx,pr.y+(pr.h-h)/2+S.dy,w,h);
+    }else{
+      const b=P.bbox;const s=Math.min(pr.w/b.w,pr.h/b.h)*zoom;const w=b.w*s,h=b.h*s;const x=pr.x+(pr.w-w)/2+S.dx;const y=$("phAnchor").value==="bottom"?pr.y+pr.h-h+S.dy:pr.y+(pr.h-h)/2+S.dy;
+      if($("phShadow").checked){g.shadowColor="rgba(0,0,0,.35)";g.shadowBlur=w*0.03;g.shadowOffsetY=w*0.01;}
+      g.drawImage(P.cut,b.x,b.y,b.w,b.h,x,y,w,h);
+    }
+    g.restore();
+  }
+}
+let raf=0;const redraw=()=>{if(!S.generated)return;cancelAnimationFrame(raf);raf=requestAnimationFrame(async()=>{await ensureFonts();draw();});};
+document.querySelectorAll("input,select,textarea").forEach(el=>{if(!["tplFile","phFile","cutModel","edgeTight","edgeSoft","edgeFeather","brSize"].includes(el.id))el.addEventListener("input",redraw);});
+document.fonts&&document.fonts.addEventListener&&document.fonts.addEventListener("loadingdone",redraw);
+
+$("btnGen").onclick=async()=>{
+  if(!S.tpl){status("ارفع القالب الأول.");return;}
+  if(!S.rects.photo||!S.rects.caption||!S.rects.name){status("حدد المناطق التلاتة (الصورة، الكلام، الاسم) على القالب.");}
+  if(!S.photo){status("ارفع صورة العميل.");return;}
+  if($("phMode").value==="cut"&&!S.photo.cut){const ok=await runCut();if(!ok)return;}
+  status("بيجهّز الخطوط...");await ensureFonts();
+  S.generated=true;S.showOrig=false;draw();status("تم. راجع الإملاء والقص قبل التحميل.");$("btnDl").disabled=false;
+  const cm=parseFloat($("tplCm").value);$("outInfo").textContent=`الناتج ${cv.width}×${cv.height} px`+(cm>0?` (≈ ${Math.round(cv.width/cm*2.54)} DPI على عرض ${cm} سم)`:"");
+};
+$("btnOrig").onclick=()=>{S.showOrig=!S.showOrig;draw();};
+
+/* ---------- PNG export with DPI ---------- */
+function crcTable(){const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xedb88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;}
+const CT=crcTable();function crc(b){let c=0xffffffff;for(const x of b)c=CT[(c^x)&255]^(c>>>8);return(c^0xffffffff)>>>0;}
+function withDpi(buf,dpi){const ppm=Math.round(dpi/0.0254);const d=new Uint8Array(buf);const chunk=new Uint8Array(21);const dv=new DataView(chunk.buffer);dv.setUint32(0,9);chunk.set([112,72,89,115],4);dv.setUint32(8,ppm);dv.setUint32(12,ppm);chunk[16]=1;const c=crc(chunk.subarray(4,17));dv.setUint32(17,c);
+  const out=new Uint8Array(d.length+21);out.set(d.subarray(0,33));out.set(chunk,33);out.set(d.subarray(33),54);return out;}
+$("btnDl").onclick=async()=>{
+  const b=await new Promise(r=>cv.toBlob(r,"image/png"));let buf=await b.arrayBuffer();
+  const cm=parseFloat($("tplCm").value);const dpi=cm>0?cv.width/cm*2.54:300;buf=withDpi(buf,dpi);
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([buf],{type:"image/png"}));a.download="aula-order-design.png";a.click();
+};
+window.__S=S;window.__draw=draw;window.__runCut=runCut;
+</script>
+</body>
+</html>
