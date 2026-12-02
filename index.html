@@ -6,7 +6,7 @@
 <title>أولا جيفتس - مولّد تصميم الطلب (تجربة)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@400;700&family=Aref+Ruqaa:wght@400;700&family=Lalezar&family=Amiri:wght@400;700&family=Marhey:wght@400;700&family=Katibeh&family=El+Messiri:wght@400;700&family=Cairo:wght@400;800&family=Rakkas&family=Lemonada:wght@400;700&family=Tajawal:wght@400;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@400;700&family=Aref+Ruqaa:wght@400;700&family=Lalezar&family=Amiri:wght@400;700&family=Marhey:wght@400;700&family=Katibeh&family=El+Messiri:wght@400;700&family=Cairo:wght@400;800&family=Rakkas&family=Lemonada:wght@400;700&family=Tajawal:wght@400;800&family=Pacifico&family=Dancing+Script:wght@700&family=Great+Vibes&family=Playfair+Display:ital,wght@1,700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#0f1220;--card:#181c30;--line:#2a3050;--gold:#d9b25f;--txt:#eef0fa;--mut:#9aa3c7}
 *{box-sizing:border-box}
@@ -48,6 +48,15 @@ details summary{cursor:pointer;color:var(--gold);font-size:14px}
     <div class="hint" id="tplInfo">ارفع صورة التصميم بمقاسها الأصلي.</div>
     <label>مقاس القالب بالسم (عرض) لحساب الدقة - اختياري</label>
     <input type="text" id="tplCm" inputmode="decimal" placeholder="مثال: 12">
+    <details open style="margin-top:8px"><summary>وضع الطبقات (الأفضل للمنتجات الجاهزة)</summary>
+      <div class="hint">لكل منتج: طبقة خلفية نضيفة (من غير صورة ولا كلام ولا اسم) + اختياري طبقة شفافة فوق الصورة (شريط، زخارف). بالمقاس نفسه.</div>
+      <label>طبقة الخلفية النضيفة</label><input type="file" id="bgFile" accept="image/*">
+      <label>طبقة فوق الصورة (PNG شفاف) - اختياري</label><input type="file" id="ovFile" accept="image/png,image/webp">
+      <div class="row" style="margin-top:6px"><button data-mode="poly">ارسم طبقة فوق الصورة من التصميم الأصلي</button></div>
+      <div class="row"><button id="polyClose">اقفل المضلع</button><button id="polyClear">امسح الطبقة</button></div>
+      <div class="hint">بالطريقة دي بتضغط نقط حوالين الشريط/الزخرفة اللي لازم تفضل فوق الصورة، والتصميم الأصلي هو المصدر. اقفل المضلع واضغط توليد.</div>
+      <div class="hint" id="layerInfo"></div>
+    </details>
     <label>حدد المناطق على القالب (اسحب بالإصبع/الماوس):</label>
     <div class="row">
       <button data-mode="photo" class="sel">منطقة الصورة</button>
@@ -94,6 +103,7 @@ details summary{cursor:pointer;color:var(--gold);font-size:14px}
       <div><label>لون الإطار</label><input type="color" id="frameColor" value="#d9b25f"></div>
       <div><label>لون الخلفية</label><input type="color" id="panelColor" value="#0b1535"></div></div>
     <label>شفافية خلفية الإطار</label><input type="range" id="panelAlpha" min="0" max="100" value="55">
+    <div class="row"><div><label>إطار حوالين الحروف</label><input type="color" id="strokeColor" value="#0a2a7a"></div><div><label>سمكه</label><input type="range" id="strokeW" min="0" max="12" value="0"></div></div>
     <label>حجم الكلام</label><input type="range" id="capScale" min="50" max="200" value="100">
     <label>الاسم</label><input type="text" id="nameTxt" value="سلمى أحمد">
     <div class="row"><div><label>خط الاسم</label><select id="nameFont"></select></div><div><label>لون الاسم</label><input type="color" id="nameColor" value="#ffffff"></div></div>
@@ -119,11 +129,11 @@ details summary{cursor:pointer;color:var(--gold);font-size:14px}
 </main>
 <script type="module">
 const $=id=>document.getElementById(id);
-const FONTS=[["Reem Kufi","ريم كوفي (هندسي)"],["Aref Ruqaa","عارف رقعة (خط رقعة)"],["Lalezar","لاليزار (عريض زخرفي)"],["Amiri","أميري (نسخ كلاسيك)"],["Marhey","مرحي (مرح)"],["Katibeh","كاتبه (خط يد)"],["El Messiri","المسيري"],["Rakkas","رقاص (عريض)"],["Lemonada","ليمونادا"],["Cairo","القاهرة"],["Tajawal","تجوال"]];
+const FONTS=[["Reem Kufi","ريم كوفي (هندسي)"],["Aref Ruqaa","عارف رقعة (خط رقعة)"],["Lalezar","لاليزار (عريض زخرفي)"],["Amiri","أميري (نسخ كلاسيك)"],["Marhey","مرحي (مرح)"],["Katibeh","كاتبه (خط يد)"],["El Messiri","المسيري"],["Rakkas","رقاص (عريض)"],["Lemonada","ليمونادا"],["Cairo","القاهرة"],["Tajawal","تجوال"],["Pacifico","Pacifico (إنجليزي مائل)"],["Dancing Script","Dancing Script (إنجليزي)"],["Great Vibes","Great Vibes (إنجليزي)"],["Playfair Display","Playfair (إنجليزي)"]];
 for(const s of [$("capFont"),$("nameFont")]){FONTS.forEach(([f,l])=>{const o=document.createElement("option");o.value=f;o.textContent=l;s.appendChild(o)});}
 $("capFont").value="Aref Ruqaa";$("nameFont").value="Reem Kufi";
 
-const S={tpl:null,tplName:"",rects:{photo:null,caption:null,name:null},mode:"photo",photo:null,generated:false,showOrig:false,dx:0,dy:0};
+const S={bg:null,overlay:null,polys:[],curPoly:[],tpl:null,tplName:"",rects:{photo:null,caption:null,name:null},mode:"photo",photo:null,generated:false,showOrig:false,dx:0,dy:0};
 const cv=$("cv"),ctx=cv.getContext("2d"),ov=$("ov"),octx=ov.getContext("2d");
 const status=m=>{$("status").textContent=m};
 
@@ -149,10 +159,10 @@ document.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{S.mode=b.data
 let drag=null;
 function pos(e){const r=ov.getBoundingClientRect();return{x:(e.clientX-r.left)*ov.width/r.width,y:(e.clientY-r.top)*ov.height/r.height};}
 ov.addEventListener("pointerdown",e=>{if(!S.tpl)return;ov.setPointerCapture(e.pointerId);const p=pos(e);drag={p0:p,p1:p,last:p};});
-ov.addEventListener("pointermove",e=>{if(!drag)return;const p=pos(e);if(S.mode==="move"){S.dx+=p.x-drag.last.x;S.dy+=p.y-drag.last.y;drag.last=p;draw();return;}drag.p1=p;S.rects[S.mode]=normRect(drag.p0,p);drawOverlay();});
-ov.addEventListener("pointerup",()=>{if(drag&&S.mode!=="move"){saveLayout();if(S.generated)draw();}drag=null;});
+ov.addEventListener("pointermove",e=>{if(!drag)return;const p=pos(e);if(S.mode==="poly"){drag.p1=p;return;}if(S.mode==="move"){S.dx+=p.x-drag.last.x;S.dy+=p.y-drag.last.y;drag.last=p;draw();return;}drag.p1=p;S.rects[S.mode]=normRect(drag.p0,p);drawOverlay();});
+ov.addEventListener("pointerup",()=>{if(drag&&S.mode==="poly"){if(Math.hypot(drag.p1.x-drag.p0.x,drag.p1.y-drag.p0.y)<6){S.curPoly.push(drag.p0);}drawOverlay();drag=null;return;}if(drag&&S.mode!=="move"){saveLayout();if(S.generated)draw();}drag=null;});
 function normRect(a,b){return{x:Math.round(Math.min(a.x,b.x)),y:Math.round(Math.min(a.y,b.y)),w:Math.round(Math.abs(a.x-b.x)),h:Math.round(Math.abs(a.y-b.y))};}
-function drawOverlay(){octx.clearRect(0,0,ov.width,ov.height);if(!S.tpl)return;const k=ov.width/Math.max(1,cv.getBoundingClientRect().width);const cols={photo:"#33d17a",caption:"#ffc83d",name:"#4aa8ff"},lab={photo:"الصورة",caption:"الكلام",name:"الاسم"};
+function drawOverlay(){octx.clearRect(0,0,ov.width,ov.height);if(!S.tpl)return;const k=ov.width/Math.max(1,cv.getBoundingClientRect().width);octx.lineWidth=2*k;octx.strokeStyle="#ff3df2";octx.fillStyle="#ff3df2";for(const p of S.polys.concat(S.curPoly.length?[S.curPoly]:[])){octx.beginPath();p.forEach((q,i)=>i?octx.lineTo(q.x,q.y):octx.moveTo(q.x,q.y));octx.stroke();p.forEach(q=>{octx.beginPath();octx.arc(q.x,q.y,3*k,0,7);octx.fill();});}const cols={photo:"#33d17a",caption:"#ffc83d",name:"#4aa8ff"},lab={photo:"الصورة",caption:"الكلام",name:"الاسم"};
   for(const [n,r] of Object.entries(S.rects)){if(!r)continue;octx.lineWidth=2*k;octx.strokeStyle=cols[n];octx.setLineDash([8*k,5*k]);octx.strokeRect(r.x,r.y,r.w,r.h);octx.setLineDash([]);octx.fillStyle=cols[n];octx.font=`${14*k}px Cairo`;octx.fillText(lab[n],r.x+4*k,r.y+16*k);}}
 window.addEventListener("resize",drawOverlay);
 
@@ -271,37 +281,43 @@ function drawFrame(g,r,style,color,panel,alpha){
 }
 function draw(){
   if(!S.tpl)return;
-  ctx.clearRect(0,0,cv.width,cv.height);ctx.drawImage(S.tplCanvas,0,0);
+  ctx.clearRect(0,0,cv.width,cv.height);ctx.drawImage((S.bg&&!S.showOrig&&!S.generated)?S.bg:S.tplCanvas,0,0);
   if(S.showOrig||!S.generated){drawOverlay();return;}
   renderDesign(ctx,cv);drawOverlay();
 }
 function renderDesign(g,canvas){
   const grow=+$("eraseGrow").value,em=$("eraseMode").value;
   // erase old content
-  const work=S.tplCanvas; // fill uses original pixels from template canvas for sampling
-  if(em!=="none"){
+  
+  if(S.bg){g.drawImage(S.bg,0,0);}else if(em!=="none"){
     const tmp=document.createElement("canvas");tmp.width=canvas.width;tmp.height=canvas.height;const tg=tmp.getContext("2d");tg.drawImage(S.tplCanvas,0,0);
     for(const n of ["photo","caption","name"]){const r=S.rects[n];if(!r)continue;const rg=growRect(r,n==="photo"?grow:Math.round(grow/2));
       if(em==="color"){tg.fillStyle=$("eraseColor").value;tg.fillRect(rg.x,rg.y,rg.w,rg.h);}else fillSmart(tmp,rg);}
     g.drawImage(tmp,0,0);
   }
+  if(!S.bg&&em==="none")g.drawImage(S.tplCanvas,0,0);
+  // photo goes here (before overlay)
+  drawPhoto(g);
+  if(S.overlay)g.drawImage(S.overlay,0,0);
   // caption
   const cr=S.rects.caption;const text=$("caption").value;
   if(cr&&text.trim()){
     drawFrame(g,cr,$("frameStyle").value,$("frameColor").value,$("panelColor").value,$("panelAlpha").value/100);
     const pad=$("frameStyle").value==="none"?0.04:0.15;const inner={x:cr.x+cr.w*pad,y:cr.y+cr.h*(pad+0.02),w:cr.w*(1-2*pad),h:cr.h*(1-2*pad-0.04)};
-    g.save();g.direction="rtl";g.textAlign="center";g.textBaseline="middle";g.fillStyle=$("capColor").value;
+    g.save();g.direction=/[\u0600-\u06FF]/.test(text)?"rtl":"ltr";g.textAlign="center";g.textBaseline="middle";g.fillStyle=$("capColor").value;g.lineJoin="round";
     const f=fitText(g,text,$("capFont").value,inner.w,inner.h,700,$("capScale").value/100);
     const lh=f.size*1.5;const total=lh*f.lines.length;let y=inner.y+inner.h/2-total/2+lh/2;
-    for(const l of f.lines){g.shadowColor="rgba(0,0,0,.45)";g.shadowBlur=f.size*0.06;g.fillText(l,inner.x+inner.w/2,y);y+=lh;}
+    const sw=+$("strokeW").value;for(const l of f.lines){g.shadowColor="rgba(0,0,0,.45)";g.shadowBlur=f.size*0.06;if(sw>0){g.lineWidth=sw*f.size/40;g.strokeStyle=$("strokeColor").value;g.strokeText(l,inner.x+inner.w/2,y);}g.fillText(l,inner.x+inner.w/2,y);y+=lh;}
     g.restore();
   }
   // name
   const nr=S.rects.name;const nm=$("nameTxt").value;
-  if(nr&&nm.trim()){g.save();g.direction="rtl";g.textAlign="center";g.textBaseline="middle";g.fillStyle=$("nameColor").value;
+  if(nr&&nm.trim()){g.save();g.direction=/[\u0600-\u06FF]/.test(nm)?"rtl":"ltr";g.textAlign="center";g.textBaseline="middle";g.fillStyle=$("nameColor").value;g.lineJoin="round";
     let size=nr.h*0.9;g.font=`700 ${size}px "${$("nameFont").value}"`;while(g.measureText(nm).width>nr.w&&size>8){size-=2;g.font=`700 ${size}px "${$("nameFont").value}"`;}
     size*=$("nameScale").value/100;g.font=`700 ${size}px "${$("nameFont").value}"`;
-    g.shadowColor="rgba(0,0,0,.4)";g.shadowBlur=size*0.05;g.fillText(nm,nr.x+nr.w/2,nr.y+nr.h/2);g.restore();}
+    g.shadowColor="rgba(0,0,0,.4)";g.shadowBlur=size*0.05;{const sw=+$("strokeW").value;if(sw>0){g.lineWidth=sw*size/40;g.strokeStyle=$("strokeColor").value;g.strokeText(nm,nr.x+nr.w/2,nr.y+nr.h/2);}}g.fillText(nm,nr.x+nr.w/2,nr.y+nr.h/2);g.restore();}
+}
+function drawPhoto(g){
   // photo
   const pr=S.rects.photo;const P=S.photo;
   if(pr&&P){
@@ -319,8 +335,18 @@ function renderDesign(g,canvas){
     g.restore();
   }
 }
+
+/* ---------- layers ---------- */
+async function loadLayer(file,fit){const im=await loadImg(URL.createObjectURL(file));const c=document.createElement("canvas");c.width=cv.width;c.height=cv.height;c.getContext("2d").drawImage(im,0,0,c.width,c.height);const ra=(im.naturalWidth/im.naturalHeight)/(c.width/c.height);return{c,warn:Math.abs(ra-1)>0.03?`تنبيه: نسبة الطبقة (${im.naturalWidth}×${im.naturalHeight}) مختلفة عن القالب فاتمطّت.`:""};}
+function layerInfo(){const t=[];if(S.bg)t.push("خلفية نضيفة: شغالة (المسح التلقائي متوقف)");else t.push("من غير خلفية نضيفة: المسح التلقائي بديل وممكن يبان على الخلفيات المزخرفة");if(S.overlay)t.push("طبقة فوق الصورة: شغالة");$("layerInfo").textContent=t.join(" | ")+(S.layerWarn?" | "+S.layerWarn:"");}
+$("bgFile").onchange=async e=>{if(!S.tpl){status("ارفع القالب الأول.");return;}const f=e.target.files[0];if(!f)return;const r=await loadLayer(f);S.bg=r.c;S.layerWarn=r.warn;layerInfo();draw();redraw();};
+$("ovFile").onchange=async e=>{if(!S.tpl){status("ارفع القالب الأول.");return;}const f=e.target.files[0];if(!f)return;const r=await loadLayer(f);S.overlay=r.c;S.layerWarn=r.warn;layerInfo();redraw();};
+function polyPath(g,p){g.beginPath();p.forEach((q,i)=>i?g.lineTo(q.x,q.y):g.moveTo(q.x,q.y));g.closePath();}
+function buildOverlayFromPolys(){if(!S.polys.length){return;}const c=document.createElement("canvas");c.width=cv.width;c.height=cv.height;const g=c.getContext("2d");const m=document.createElement("canvas");m.width=c.width;m.height=c.height;const mg=m.getContext("2d");mg.fillStyle="#fff";mg.filter="blur(1.2px)";for(const p of S.polys){polyPath(mg,p);mg.fill();}mg.filter="none";g.drawImage(S.tplCanvas,0,0);g.globalCompositeOperation="destination-in";g.drawImage(m,0,0);S.overlay=c;layerInfo();}
+$("polyClose").onclick=()=>{if(S.curPoly.length>2){S.polys.push(S.curPoly);}S.curPoly=[];buildOverlayFromPolys();drawOverlay();redraw();};
+$("polyClear").onclick=()=>{S.polys=[];S.curPoly=[];S.overlay=null;layerInfo();drawOverlay();redraw();};
 let raf=0;const redraw=()=>{if(!S.generated)return;cancelAnimationFrame(raf);raf=requestAnimationFrame(async()=>{await ensureFonts();draw();});};
-document.querySelectorAll("input,select,textarea").forEach(el=>{if(!["tplFile","phFile","cutModel","edgeTight","edgeSoft","edgeFeather","brSize"].includes(el.id))el.addEventListener("input",redraw);});
+document.querySelectorAll("input,select,textarea").forEach(el=>{if(!["tplFile","bgFile","ovFile","phFile","cutModel","edgeTight","edgeSoft","edgeFeather","brSize"].includes(el.id))el.addEventListener("input",redraw);});
 document.fonts&&document.fonts.addEventListener&&document.fonts.addEventListener("loadingdone",redraw);
 
 $("btnGen").onclick=async()=>{
